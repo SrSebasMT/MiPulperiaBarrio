@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MiPulperiaBarrio.BusinessLogic.Interface/MiPulperiaBarrio.BusinessLogic.Interface.csproj" />
+    <ProjectReference Include="../MiPulperiaBarrio.DataAccess.Interface/MiPulperiaBarrio.DataAccess.Interface.csproj" />
+  </ItemGroup>
+</Project>

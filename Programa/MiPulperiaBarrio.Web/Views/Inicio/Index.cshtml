@@ -1,0 +1,32 @@
+@model Resumen
+@{
+    ViewData["Title"] = "Inicio";
+    var modulos = new (string Nombre, string Ruta, string Icono, long Total)[] {
+        ("Sucursales activas", "/sucursales", "tienda", Model.Sucursales),
+        ("Clientes activos", "/clientes", "clientes", Model.Clientes),
+        ("Productos activos", "/productos", "productos", Model.Productos),
+        ("Reservas pendientes", "/reservas?estado=RESERVADO", "reservas", Model.ReservasPendientes)
+    };
+}
+<header class="page-head">
+    <div><h1>Resumen de la pulpería</h1><p>Administrá los catálogos y consultá las existencias y reservas.</p></div>
+    <a href="/productos/nuevo" class="button primary"><partial name="_Icon" model='("mas")' /> Agregar producto</a>
+</header>
+<div class="stats">
+    @foreach (var modulo in modulos)
+    {
+        <a class="stat" href="@modulo.Ruta">
+            <span class="stat-icon"><partial name="_Icon" model="modulo.Icono" /></span>
+            <span class="stat-value">@modulo.Total</span>
+            <span class="stat-label">@modulo.Nombre</span>
+            <span class="stat-arrow"><partial name="_Icon" model='("flecha")' /></span>
+        </a>
+    }
+</div>
+<section class="panel stock">
+    <div class="panel-head">
+        <div><h2>Inventario por sucursal</h2><p>Disponibilidad y cantidades reservadas.</p></div>
+        <a href="/inventario" class="button secondary">Ver inventario <partial name="_Icon" model='("flecha")' /></a>
+    </div>
+    <partial name="_Inventario" model="Model.Inventario" />
+</section>

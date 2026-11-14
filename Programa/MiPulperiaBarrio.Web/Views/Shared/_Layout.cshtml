@@ -1,0 +1,54 @@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var links = new (string Url, string Etiqueta, string Icono)[] {
+        ("/", "Inicio", "inicio"), ("/sucursales", "Sucursales", "tienda"),
+        ("/clientes", "Clientes", "clientes"), ("/productos", "Productos", "productos"),
+        ("/inventario", "Inventario", "inventario"), ("/reservas", "Reservas", "reservas")
+    };
+}
+<!doctype html>
+<html lang="es-CR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Pulpería Tomi</title>
+    <link rel="stylesheet" href="~/css/sitio.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip" href="#contenido">Ir al contenido</a>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <a class="brand" href="/">
+                    <span class="brand-icon"><partial name="_Icon" model='("tienda")' /></span>
+                    <span>Pulpería Tomi</span>
+                </a>
+                <button class="mobile-toggle" type="button" aria-label="Mostrar u ocultar navegación" aria-controls="navegacion" aria-expanded="true">
+                    <partial name="_Icon" model='("menu")' />
+                </button>
+            </div>
+            <nav id="navegacion" aria-label="Navegación principal">
+                @for (var i = 0; i < links.Length; i++)
+                {
+                    var link = links[i];
+                    var active = link.Url == "/" ? path == "/" : Context.Request.Path.StartsWithSegments(link.Url, StringComparison.OrdinalIgnoreCase);
+                    @if (i == 1) { <p class="nav-label">Mantenimientos</p> }
+                    @if (i == 4) { <p class="nav-label">Consultas</p> }
+                    <a class="nav-link @(active ? "current" : "")" href="@link.Url" aria-current="@(active ? "page" : null)">
+                        <partial name="_Icon" model="link.Icono" /> @link.Etiqueta
+                    </a>
+                }
+            </nav>
+        </aside>
+        <main id="contenido" class="main">
+            @if (TempData["Mensaje"] is string mensaje)
+            {
+                <p class="notice" role="status">@mensaje</p>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/js/sitio.js" asp-append-version="true"></script>
+</body>
+</html>

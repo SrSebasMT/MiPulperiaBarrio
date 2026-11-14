@@ -1,0 +1,57 @@
+@model FormularioCatalogo
+@{
+    var registro = Model.Registro;
+    var tipo = Model.Tipo;
+    var ruta = "/" + tipo.ToString().ToLowerInvariant();
+    var editar = registro.Id != 0;
+    var destino = editar ? $"{ruta}/{registro.Id}/editar" : $"{ruta}/nuevo";
+    ViewData["Title"] = (editar ? "Editar " : "Agregar ") + tipo.Singular();
+    string Valor(string campo, object? actual) => ViewData.ModelState.TryGetValue(campo, out var state)
+        ? state.AttemptedValue ?? actual?.ToString() ?? "" : actual?.ToString() ?? "";
+}
+<a class="quiet-link back" href="@ruta">← Volver a @tipo.ToString().ToLowerInvariant()</a>
+<header class="page-head"><div><h1>@ViewData["Title"]</h1><p>Completá los datos @(tipo == Catalogo.Sucursales ? "de la" : "del") @tipo.Singular().</p></div></header>
+<form action="@destino" method="post" asp-antiforgery="true" class="panel edit-form">
+    <div asp-validation-summary="ModelOnly" class="form-errors" role="alert"></div>
+    <div class="form-grid">
+        <label for="Codigo">@tipo.Referencia()
+            <input id="Codigo" name="Codigo" required value="@Valor(nameof(Registro.Codigo), registro.Codigo)" aria-describedby="error-codigo" />
+            <span id="error-codigo" class="field-error">@ViewData.ModelState.GetValueOrDefault("Codigo")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+        </label>
+        <label for="Nombre">Nombre
+            <input id="Nombre" name="Nombre" required value="@Valor(nameof(Registro.Nombre), registro.Nombre)" aria-describedby="error-nombre" />
+            <span id="error-nombre" class="field-error">@ViewData.ModelState.GetValueOrDefault("Nombre")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+        </label>
+        @if (tipo == Catalogo.Sucursales)
+        {
+            <label for="Ubicacion" class="full">Ubicación
+                <input id="Ubicacion" name="Ubicacion" required value="@Valor(nameof(Registro.Ubicacion), registro.Ubicacion)" aria-describedby="error-ubicacion" />
+                <span id="error-ubicacion" class="field-error">@ViewData.ModelState.GetValueOrDefault("Ubicacion")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </label>
+        }
+        @if (tipo == Catalogo.Clientes)
+        {
+            <label for="Correo" class="full">Correo electrónico <small>Opcional</small>
+                <input id="Correo" name="Correo" type="email" value="@Valor(nameof(Registro.Correo), registro.Correo)" aria-describedby="error-correo" />
+                <span id="error-correo" class="field-error">@ViewData.ModelState.GetValueOrDefault("Correo")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </label>
+        }
+        @if (tipo == Catalogo.Productos)
+        {
+            <label for="Maximo">Máximo de unidades por cliente
+                <input id="Maximo" name="Maximo" type="number" required min="1" step="1" value="@Valor(nameof(Registro.Maximo), registro.Maximo)" aria-describedby="error-maximo" />
+                <span id="error-maximo" class="field-error">@ViewData.ModelState.GetValueOrDefault("Maximo")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </label>
+            <label for="Vigencia">Vigencia de reserva en minutos
+                <input id="Vigencia" name="Vigencia" type="number" required min="1" step="1" value="@Valor(nameof(Registro.Vigencia), registro.Vigencia)" aria-describedby="error-vigencia" />
+                <span id="error-vigencia" class="field-error">@ViewData.ModelState.GetValueOrDefault("Vigencia")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </label>
+            <label for="Atributos" class="full">Atributos del producto
+                <textarea id="Atributos" name="Atributos" rows="6" spellcheck="false" aria-describedby="ayuda-json error-atributos">@Valor(nameof(Registro.Atributos), registro.Atributos ?? "{}")</textarea>
+                <small id="ayuda-json">Escribí un objeto JSON, por ejemplo <code>{"talla": 37, "color": "negro"}</code>.</small>
+                <span id="error-atributos" class="field-error">@ViewData.ModelState.GetValueOrDefault("Atributos")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </label>
+        }
+    </div>
+    <div class="form-actions"><button type="submit" class="button primary">Guardar @(editar ? "cambios" : tipo.Singular())</button><a class="button secondary" href="@ruta">Cancelar</a></div>
+</form>

@@ -1,0 +1,72 @@
+@model ListaCatalogo
+@{
+    var modulo = Model.Tipo.ToString();
+    var ruta = "/" + modulo.ToLowerInvariant();
+    ViewData["Title"] = modulo;
+    var descripcion = Model.Tipo switch {
+        Catalogo.Sucursales => "Administrá las tiendas y sus ubicaciones.",
+        Catalogo.Clientes => "Buscá clientes y actualizá sus datos de contacto.",
+        _ => "Administrá los artículos, sus atributos y sus reglas de reserva."
+    };
+}
+<header class="page-head">
+    <div><h1>@modulo</h1><p>@descripcion</p></div>
+    <a class="button primary" href="@ruta/nuevo"><partial name="_Icon" model='("mas")' /> Agregar @Model.Tipo.Singular()</a>
+</header>
+<section class="panel">
+    <form method="get" action="@ruta" class="filters" role="search">
+        <label class="search"><span class="sr-only">Buscar en @modulo</span><partial name="_Icon" model='("buscar")' />
+            <input type="search" name="buscar" value="@Model.Buscar" placeholder="Buscar por nombre o @Model.Tipo.Referencia().ToLowerInvariant()" /></label>
+        <label><span class="sr-only">Estado</span><select name="estado">
+            <option value="" selected="@(Model.Estado == "")">Todos los estados</option>
+            <option value="activo" selected="@(Model.Estado == "activo")">Activos</option>
+            <option value="inactivo" selected="@(Model.Estado == "inactivo")">Inactivos</option>
+        </select></label>
+        <button type="submit" class="button secondary">Buscar</button>
+        @if (Model.Buscar != "" || Model.Estado != "") { <a href="@ruta" class="quiet-link">Limpiar</a> }
+    </form>
+    @if (Model.Filas.Count == 0)
+    {
+        <p class="empty" role="status">No se encontraron registros.</p>
+    }
+    else
+    {
+        <div class="scroll-table" role="region" aria-label="Tabla de @modulo" tabindex="0">
+            <table>
+                <thead><tr>
+                    <th scope="col">@Model.Tipo.Referencia()</th><th scope="col">Nombre</th>
+                    @if (Model.Tipo == Catalogo.Sucursales) { <th scope="col">Ubicación</th> }
+                    @if (Model.Tipo == Catalogo.Clientes) { <th scope="col">Correo</th> }
+                    @if (Model.Tipo == Catalogo.Productos) { <th scope="col">Máximo</th><th scope="col">Vigencia</th><th scope="col">Atributos</th> }
+                    <th scope="col">Estado</th><th scope="col">Acciones</th>
+                </tr></thead>
+                <tbody>
+                @foreach (var row in Model.Filas)
+                {
+                    <tr>
+                        <td><span class="code">@row.Codigo</span></td><td class="item-name">@row.Nombre</td>
+                        @if (Model.Tipo == Catalogo.Sucursales) { <td>@row.Ubicacion</td> }
+                        @if (Model.Tipo == Catalogo.Clientes) { <td>@(row.Correo ?? "—")</td> }
+                        @if (Model.Tipo == Catalogo.Productos)
+                        {
+                            <td>@row.Maximo</td><td>@row.Vigencia min</td>
+                            <td><details class="attributes"><summary>Ver JSON</summary><pre>@row.Atributos</pre></details></td>
+                        }
+                        <td><span class="status @(row.Activo ? "positive" : "neutral")">@(row.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="button button-small button-edit" href="@ruta/@row.Id/editar" aria-label="Editar @row.Nombre"><partial name="_Icon" model='("editar")' /> Editar</a>
+                                <form method="post" action="@ruta/@row.Id/estado" asp-antiforgery="true" data-confirm="¿Desea @(row.Activo ? "desactivar" : "activar") este registro?">
+                                    <input type="hidden" name="activo" value="@(!row.Activo ? "true" : "false")" />
+                                    <button type="submit" class="button button-small @(row.Activo ? "button-deactivate" : "primary")" aria-label="@(row.Activo ? "Desactivar" : "Activar") @row.Nombre">@(row.Activo ? "Desactivar" : "Activar")</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <footer class="panel-footer">@Model.Filas.Count @(Model.Filas.Count == 1 ? "registro" : "registros")</footer>
+    }
+</section>

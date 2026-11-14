@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="MiPulperiaBarrio.BusinessLogic.Interface/MiPulperiaBarrio.BusinessLogic.Interface.csproj" />
+  <Project Path="MiPulperiaBarrio.BusinessLogic/MiPulperiaBarrio.BusinessLogic.csproj" />
+  <Project Path="MiPulperiaBarrio.DataAccess.Interface/MiPulperiaBarrio.DataAccess.Interface.csproj" />
+  <Project Path="MiPulperiaBarrio.DataAccess/MiPulperiaBarrio.DataAccess.csproj" />
+  <Project Path="MiPulperiaBarrio.Model/MiPulperiaBarrio.Model.csproj" />
+  <Project Path="MiPulperiaBarrio.Web/MiPulperiaBarrio.Web.csproj" />
+</Solution>
