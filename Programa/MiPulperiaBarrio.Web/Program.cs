@@ -15,7 +15,7 @@ builder.Services.AddSingleton(_ =>
 {
     var conexion = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("Pulperia")
         ?? throw new InvalidOperationException("Falta la conexión Pulperia."));
-    if (string.IsNullOrEmpty(conexion.Password) && builder.Configuration["PostgreSQL:Password"] is { } password)
+    if (string.IsNullOrEmpty(conexion.Password) && builder.Configuration["PostgreSQL:HostedPassword"] is { } password)
         conexion.Password = password;
     return new ContextoBD(conexion.ConnectionString);
 });

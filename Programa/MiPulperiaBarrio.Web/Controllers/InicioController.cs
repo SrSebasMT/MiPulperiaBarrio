@@ -30,7 +30,7 @@ public sealed class InicioController(IConsultaService datos) : Controller
         if (error is NpgsqlException)
         {
             Response.StatusCode = 503;
-            return View("Error", "No se pudo consultar PostgreSQL. Verifique la conexión local y que la base de datos del proyecto esté preparada.");
+            return View("Error", "No se pudo consultar PostgreSQL. Verifique la conexión del perfil activo y que el esquema del proyecto esté preparado.");
         }
 
         Response.StatusCode = 500;

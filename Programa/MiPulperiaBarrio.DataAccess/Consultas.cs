@@ -9,10 +9,10 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
     public async Task<Resumen> ObtenerResumen(CancellationToken ct)
     {
         await using var cmd = database.CrearComando("""
-            SELECT (SELECT count(*) FROM pulperia.sucursales WHERE activa),
-                   (SELECT count(*) FROM pulperia.clientes WHERE activo),
-                   (SELECT count(*) FROM pulperia.productos WHERE activo),
-                   (SELECT count(*) FROM pulperia.reservas WHERE estado = 'RESERVADO')
+            SELECT (SELECT count(*) FROM sucursales WHERE activa),
+                   (SELECT count(*) FROM clientes WHERE activo),
+                   (SELECT count(*) FROM productos WHERE activo),
+                   (SELECT count(*) FROM reservas WHERE estado = 'RESERVADO')
             """);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         await reader.ReadAsync(ct);
@@ -29,7 +29,7 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
         await using var cmd = database.CrearComando("""
             SELECT codigo_producto, producto, sucursal, ubicacion, disponible, reservado,
                    maximo_por_cliente, vigencia_minutos, atributos::text, producto_activo
-            FROM pulperia.vw_productos_inventario
+            FROM vw_productos_inventario
             WHERE @buscar = '' OR position(lower(@buscar) in lower(producto)) > 0
                 OR position(lower(@buscar) in lower(codigo_producto)) > 0
             ORDER BY lower(producto), producto_id, sucursal, sucursal_id
@@ -50,7 +50,7 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
     {
         await using var cmd = database.CrearComando("""
             SELECT identificacion, cliente, sucursal, producto, cantidad, reservada_en, vence_en, estado, compra_materializada
-            FROM pulperia.vw_reservas_clientes
+            FROM vw_reservas_clientes
             WHERE (@buscar = '' OR position(lower(@buscar) in lower(cliente)) > 0
                 OR position(lower(@buscar) in lower(identificacion)) > 0)
               AND (@estado = '' OR estado = @estado)

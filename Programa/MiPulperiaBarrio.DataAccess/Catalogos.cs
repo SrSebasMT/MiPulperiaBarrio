@@ -26,7 +26,7 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
         var tabla = ObtenerTabla(tipo);
         await using var cmd = database.CrearComando($"""
             SELECT {tabla.Columnas}
-            FROM pulperia.{tabla.Nombre}
+            FROM {tabla.Nombre}
             WHERE (@buscar = '' OR position(lower(@buscar) in lower(nombre)) > 0
                    OR position(lower(@buscar) in lower({tabla.Referencia})) > 0)
               AND (@estado = '' OR {tabla.Estado} = (@estado = 'activo'))
@@ -44,7 +44,7 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
     public async Task<Registro?> Buscar(Catalogo tipo, long id, CancellationToken ct)
     {
         var tabla = ObtenerTabla(tipo);
-        await using var cmd = database.CrearComando($"SELECT {tabla.Columnas} FROM pulperia.{tabla.Nombre} WHERE id = @id");
+        await using var cmd = database.CrearComando($"SELECT {tabla.Columnas} FROM {tabla.Nombre} WHERE id = @id");
         cmd.Parameters.AddWithValue("id", id);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         return await reader.ReadAsync(ct) ? Leer(tipo, reader) : null;
@@ -63,8 +63,8 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
 
         // Los identificadores provienen del catálogo fijo. Los valores se envían como parámetros.
         var sql = registro.Id == 0
-            ? $"INSERT INTO pulperia.{tabla.Nombre} ({string.Join(", ", columnas)}) VALUES ({string.Join(", ", columnas.Select(col => "@" + col))})"
-            : $"UPDATE pulperia.{tabla.Nombre} SET {string.Join(", ", columnas.Select(col => $"{col} = @{col}"))} WHERE id = @id";
+            ? $"INSERT INTO {tabla.Nombre} ({string.Join(", ", columnas)}) VALUES ({string.Join(", ", columnas.Select(col => "@" + col))})"
+            : $"UPDATE {tabla.Nombre} SET {string.Join(", ", columnas.Select(col => $"{col} = @{col}"))} WHERE id = @id";
         await using var cmd = database.CrearComando(sql);
         if (registro.Id != 0)
             cmd.Parameters.AddWithValue("id", registro.Id);
@@ -104,7 +104,7 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
     public async Task<bool> CambiarEstado(Catalogo tipo, long id, bool activo, CancellationToken ct)
     {
         var tabla = ObtenerTabla(tipo);
-        await using var cmd = database.CrearComando($"UPDATE pulperia.{tabla.Nombre} SET {tabla.Estado} = @activo WHERE id = @id");
+        await using var cmd = database.CrearComando($"UPDATE {tabla.Nombre} SET {tabla.Estado} = @activo WHERE id = @id");
         cmd.Parameters.AddWithValue("activo", activo);
         cmd.Parameters.AddWithValue("id", id);
         return await cmd.ExecuteNonQueryAsync(ct) == 1;
