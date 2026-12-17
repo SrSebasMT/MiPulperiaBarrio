@@ -23,9 +23,10 @@ public sealed class InicioController(IConsultaService datos) : Controller
     }
 
     [HttpGet("/reservas")]
-    public async Task<IActionResult> Reservas(string? buscar, string? estado, CancellationToken ct)
+    public async Task<IActionResult> Reservas(string? buscar, string? estado, CancellationToken ct, bool soloTabla = false)
     {
-        return View(await datos.Reservas(buscar, estado, ct));
+        var vista = await datos.Reservas(buscar, estado, ct);
+        return soloTabla ? TablaReservas(vista) : View(vista);
     }
 
     [HttpGet("/productos/{id:long}/existencias")]
@@ -39,10 +40,19 @@ public sealed class InicioController(IConsultaService datos) : Controller
     }
 
     [HttpGet("/clientes/{id:long}/reservas")]
-    public async Task<IActionResult> Historial(long id, CancellationToken ct)
+    public async Task<IActionResult> Historial(long id, CancellationToken ct, bool soloTabla = false)
     {
         var vista = await datos.ReservasDeCliente(id, ct);
-        return vista is null ? NotFound() : View(nameof(Reservas), vista);
+        if (vista is null)
+            return NotFound();
+
+        return soloTabla ? TablaReservas(vista) : View(nameof(Reservas), vista);
+    }
+
+    private PartialViewResult TablaReservas(VistaReservas vista)
+    {
+        Response.Headers.CacheControl = "no-store";
+        return PartialView("_TablaReservas", vista);
     }
 
     private PartialViewResult TablaInventario(TablaInventario tabla, bool completo)

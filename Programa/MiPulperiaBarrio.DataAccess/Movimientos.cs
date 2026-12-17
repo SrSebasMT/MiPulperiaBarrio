@@ -19,6 +19,13 @@ public sealed class Movimientos(ContextoBD database) : IMovimientoRepository
         return await cmd.ExecuteNonQueryAsync(ct) == 1;
     }
 
+    public async Task<DateTime?> BloqueoReservas(long clienteId, CancellationToken ct)
+    {
+        await using var cmd = database.CrearComando("SELECT bloqueo_reservas_cliente(@cliente)");
+        cmd.Parameters.AddWithValue("cliente", clienteId);
+        return await cmd.ExecuteScalarAsync(ct) is DateTime hasta ? hasta : null;
+    }
+
     public async Task Reservar(long clienteId, long sucursalId, long productoId, int cantidad, CancellationToken ct)
     {
         await using var cmd = database.CrearComando("""
@@ -66,22 +73,9 @@ public sealed class Movimientos(ContextoBD database) : IMovimientoRepository
 
     public async Task<int> CancelarVencidas(int maximo, CancellationToken ct)
     {
-        await using var cmd = database.CrearComando("""
-            WITH vencidas AS (
-                SELECT id
-                FROM reservas
-                WHERE estado = 'RESERVADO' AND vence_en <= statement_timestamp()
-                ORDER BY vence_en, id
-                LIMIT @maximo
-                FOR UPDATE SKIP LOCKED
-            )
-            UPDATE reservas r
-            SET estado = 'CANCELADO'
-            FROM vencidas v
-            WHERE r.id = v.id
-            """);
+        await using var cmd = database.CrearComando("SELECT cancelar_reservas_vencidas(@maximo)");
         cmd.Parameters.AddWithValue("maximo", maximo);
-        return await cmd.ExecuteNonQueryAsync(ct);
+        return (int)(await cmd.ExecuteScalarAsync(ct))!;
     }
 
     private static void AgregarParametros(NpgsqlCommand cmd, long sucursalId, long productoId, int cantidad)

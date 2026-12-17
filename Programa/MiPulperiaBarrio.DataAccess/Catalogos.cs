@@ -17,7 +17,8 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
     {
         Catalogo.Sucursales => new("sucursales", "codigo", "activa", ", ubicacion"),
         Catalogo.Clientes => new("clientes", "identificacion", "activo", ", correo"),
-        Catalogo.Productos => new("productos", "codigo", "activo", ", maximo_por_cliente, vigencia_minutos, jsonb_pretty(atributos)"),
+        Catalogo.Productos => new("productos", "codigo", "activo",
+            ", maximo_por_cliente, vigencia_segundos, jsonb_pretty(atributos), existencia_minima"),
         _ => throw new ArgumentOutOfRangeException(nameof(tipo))
     };
 
@@ -57,7 +58,7 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
         {
             Catalogo.Sucursales => new[] { "ubicacion" },
             Catalogo.Clientes => new[] { "correo" },
-            _ => new[] { "maximo_por_cliente", "vigencia_minutos", "atributos" }
+            _ => new[] { "maximo_por_cliente", "vigencia_segundos", "atributos", "existencia_minima" }
         };
         columnas = [tabla.Referencia, "nombre", .. columnas];
 
@@ -80,8 +81,9 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
                 break;
             case Catalogo.Productos:
                 cmd.Parameters.AddWithValue("maximo_por_cliente", registro.Maximo!.Value);
-                cmd.Parameters.AddWithValue("vigencia_minutos", registro.Vigencia!.Value);
+                cmd.Parameters.AddWithValue("vigencia_segundos", registro.VigenciaSegundos!.Value);
                 cmd.Parameters.AddWithValue("atributos", NpgsqlDbType.Jsonb, registro.Atributos!);
+                cmd.Parameters.AddWithValue("existencia_minima", registro.ExistenciaMinima);
                 break;
         }
         try
@@ -129,8 +131,9 @@ public sealed class Catalogos(ContextoBD database) : ICatalogoRepository
                 break;
             case Catalogo.Productos:
                 fila.Maximo = reader.GetInt32(4);
-                fila.Vigencia = reader.GetInt32(5);
+                fila.VigenciaSegundos = reader.GetInt32(5);
                 fila.Atributos = reader.GetString(6);
+                fila.ExistenciaMinima = reader.GetInt32(7);
                 break;
         }
         return fila;

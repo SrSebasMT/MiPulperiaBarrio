@@ -56,7 +56,7 @@
                         @if (Model.Tipo == Catalogo.Clientes) { <td>@(row.Correo ?? "—")</td> }
                         @if (Model.Tipo == Catalogo.Productos)
                         {
-                            <td>@row.Maximo</td><td>@row.Vigencia min</td>
+                            <td>@row.Maximo</td><td>@row.VigenciaSegundos s</td>
                             <td><details class="attributes"><summary>Ver JSON</summary><pre>@row.Atributos</pre></details></td>
                         }
                         <td><span class="status @(row.Activo ? "positive" : "neutral")">@(row.Activo ? "Activo" : "Inactivo")</span></td>

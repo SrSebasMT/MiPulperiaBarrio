@@ -25,8 +25,8 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
     {
         await using var cmd = database.CrearComando("""
             SELECT codigo_producto, producto, sucursal, ubicacion, disponible, reservado,
-                   maximo_por_cliente, vigencia_minutos, atributos::text, producto_activo,
-                   producto_id, sucursal_id, COALESCE(sucursal_activa, false)
+                   maximo_por_cliente, vigencia_segundos, atributos::text, producto_activo,
+                   producto_id, sucursal_id, COALESCE(sucursal_activa, false), existencia_minima
             FROM vw_productos_inventario
             WHERE (@buscar = '' OR position(lower(@buscar) in lower(producto)) > 0
                 OR position(lower(@buscar) in lower(codigo_producto)) > 0)
@@ -45,7 +45,8 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
             filas.Add(new(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2),
                 reader.IsDBNull(3) ? null : reader.GetString(3), reader.GetInt64(4), reader.GetInt64(5),
                 reader.GetInt32(6), reader.GetInt32(7), reader.GetString(8), reader.GetBoolean(9),
-                reader.GetInt64(10), reader.IsDBNull(11) ? null : reader.GetInt64(11), reader.GetBoolean(12)));
+                reader.GetInt64(10), reader.IsDBNull(11) ? null : reader.GetInt64(11), reader.GetBoolean(12),
+                reader.GetInt32(13)));
         return filas;
     }
 

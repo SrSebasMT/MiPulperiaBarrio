@@ -18,7 +18,7 @@ jQuery(function ($) {
         showNavigation(navigation.prop("hidden"));
     });
 
-    $("form[data-confirm]").on("submit", function (event) {
+    $(document).on("submit", "form[data-confirm]", function (event) {
         if (!window.confirm($(this).data("confirm"))) event.preventDefault();
     });
 });

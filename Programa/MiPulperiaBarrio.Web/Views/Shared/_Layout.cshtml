@@ -52,5 +52,6 @@
     <script src="~/js/sitio.js" asp-append-version="true"></script>
     <script src="~/lib/signalr/signalr.min.js" asp-append-version="true" defer></script>
     <script src="~/js/sucursales.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

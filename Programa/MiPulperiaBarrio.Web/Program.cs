@@ -27,6 +27,8 @@ builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<IConsultaService, ConsultaService>();
 builder.Services.AddScoped<IMovimientoRepository, Movimientos>();
 builder.Services.AddScoped<IMovimientoService, MovimientoService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ICircuitoReservasClientes, CircuitoReservasClientes>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ICircuitosSucursales, CircuitosSucursales>();
 builder.Services.AddHostedService<EstadoSucursales>();

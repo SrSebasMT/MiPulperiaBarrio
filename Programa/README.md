@@ -1,21 +1,16 @@
 # Mi Pulpería de Barrio
 
-Aplicación del primer entregable del curso Programación Avanzada. Usa C#, ASP.NET Core MVC, jQuery y PostgreSQL local.
+Aplicación del curso Programación Avanzada. Usa C#, ASP.NET Core MVC, jQuery y PostgreSQL hospedado.
+
+## Actualizar la base del curso
+
+Con la conexión `user_06`, ejecute `Scripts/Azure/08_reservas_demo.sql` en `advanced_programming` después de tener aplicada la migración `07_reglas_finales.sql`. La vigencia inicial es de 15 segundos para cada producto y se edita desde Productos. Las reservas ya creadas conservan su fecha de vencimiento.
+
+El proceso automático usa la conexión existente `ConnectionStrings__Pulperia`. PostgreSQL rechaza el cambio directo de estado a `CANCELADO`. El sistema ejecuta la rutina de vencimientos, que procesa únicamente reservas pendientes vencidas. Una sesión SQL con los mismos permisos de la aplicación también puede llamar esa rutina.
 
 ## Ejecutar en Windows
 
-1. Compruebe que PostgreSQL esté iniciado en `127.0.0.1:5432`. Si la base todavía no existe, ejecute `01_crear_base.sql` de la carpeta vecina `Scripts` conectado a `postgres`. En `mi_pulperia_barrio`, ejecute los archivos `02` a `05` en orden. Si ya los ejecutó, use la base existente.
-2. Desde esta carpeta, guarde la contraseña con Secret Manager. Sustituya el ejemplo por la contraseña que usa para conectarse en Visual. El archivo de configuración contiene los demás parámetros de la conexión.
-
-   ```powershell
-   dotnet user-secrets set "PostgreSQL:Password" "SU_CONTRASEÑA" --project .\MiPulperiaBarrio.Web
-   ```
-
-3. Abra `MiPulperiaBarrio.slnx` en Visual Studio, seleccione `MiPulperiaBarrio.Web` como proyecto de inicio y ejecute el perfil **Mi Pulpería de Barrio**. También puede iniciar la aplicación con `dotnet run --project .\MiPulperiaBarrio.Web` y abrir `http://localhost:5168`. Se requiere el SDK de .NET 10.
-
-Si Visual Studio muestra `MSB3026` u otro error de copia de DLL, detenga la instancia previa de la aplicación antes de recompilar. Use **Mayús+F5** si la ejecutó desde Visual Studio o **Ctrl+C** en la terminal donde ejecutó `dotnet run`.
-
-Puede reemplazar la cadena completa con la variable de entorno `ConnectionStrings__Pulperia` si su instalación usa otro puerto, usuario o nombre de base.
+Con el SDK de .NET 10, abra `MiPulperiaBarrio.slnx` en Visual Studio y elija `MiPulperiaBarrio.Web` como proyecto de inicio. También puede ejecutar `dotnet run --project .\MiPulperiaBarrio.Web` desde esta carpeta y abrir `http://localhost:5168`.
 
 ## Capas
 
@@ -27,6 +22,12 @@ Puede reemplazar la cadena completa con la variable de entorno `ConnectionString
 ## Módulos del primer entregable
 
 - **Sucursales, clientes y productos** permiten buscar, registrar, editar, desactivar y reactivar registros. Los productos almacenan atributos variables como objetos JSONB.
-- **Inventario** consulta existencias disponibles y reservadas por producto y sucursal.
+- **Inventario** consulta existencias disponibles y reservadas. El detalle del producto incluye las sucursales donde todavía tiene cero unidades.
 - **Reservas** consulta el historial en orden descendente y muestra el estado y si se concretó la compra.
 - El diagrama está en la carpeta vecina `Primer avance`. PostgreSQL conserva las restricciones y los disparadores definidos en el esquema.
+
+## Reglas de reserva
+
+- Una reserva debe dejar en su sucursal al menos la existencia mínima configurada para el producto.
+- Tres reservas vencidas en las últimas 24 horas desde la última compra bloquean nuevas reservas hasta 5 minutos después del vencimiento más reciente. PostgreSQL calcula el bloqueo con el historial y Polly aplica el circuito del cliente. Una compra posterior reinicia el conteo y las compras de reservas vigentes siguen disponibles durante el bloqueo.
+- Reservas muestra cuánto tiempo queda para comprar. Al vencer, la tabla consulta el estado hasta que PostgreSQL confirma la cancelación. El proceso automático revisa los vencimientos cada 2 segundos mientras la aplicación está en ejecución.

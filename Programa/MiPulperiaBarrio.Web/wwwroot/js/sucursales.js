@@ -1,7 +1,8 @@
 jQuery(function ($) {
     const inventario = "[data-tabla-inventario]";
     const catalogo = "[data-sucursal-catalogo]";
-    if (!window.signalR || !$(inventario + "," + catalogo).length) return;
+    const formulario = $("[data-url-sucursales]:not([data-url-sucursales=''])");
+    if (!window.signalR || (!formulario.length && !$(inventario + "," + catalogo).length)) return;
 
     const conexion = new signalR.HubConnectionBuilder()
         .withUrl("/hubs/sucursales")
@@ -9,6 +10,7 @@ jQuery(function ($) {
         .build();
     let sincronizando = false;
     let sincronizacionPendiente = false;
+    let estadoFormulario;
 
     function actualizar(fila, bloqueada) {
         fila.toggleClass("sucursal-no-disponible", bloqueada);
@@ -20,6 +22,15 @@ jQuery(function ($) {
         const estado = await conexion.invoke("ObtenerEstado");
         const noDisponibles = new Set(estado.noDisponibles);
         const pausadas = new Set(estado.pausadas);
+        if (formulario.length) {
+            const actual = estado.noDisponibles.join(",");
+            if (actual !== estadoFormulario) {
+                estadoFormulario = actual;
+                formulario.trigger("circuitos-actualizados");
+            }
+            return;
+        }
+
         $(catalogo).each(function () {
             const fila = $(this);
             const id = fila.attr("data-sucursal-catalogo");

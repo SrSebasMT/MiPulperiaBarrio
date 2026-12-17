@@ -42,9 +42,13 @@
                 <input id="Maximo" name="Maximo" type="number" required min="1" step="1" value="@Valor(nameof(Registro.Maximo), registro.Maximo)" aria-describedby="error-maximo" />
                 <span id="error-maximo" class="field-error">@ViewData.ModelState.GetValueOrDefault("Maximo")?.Errors.FirstOrDefault()?.ErrorMessage</span>
             </label>
-            <label for="Vigencia">Vigencia de reserva en minutos
-                <input id="Vigencia" name="Vigencia" type="number" required min="1" step="1" value="@Valor(nameof(Registro.Vigencia), registro.Vigencia)" aria-describedby="error-vigencia" />
-                <span id="error-vigencia" class="field-error">@ViewData.ModelState.GetValueOrDefault("Vigencia")?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            <label for="VigenciaSegundos">Vigencia de reserva en segundos
+                <input id="VigenciaSegundos" name="VigenciaSegundos" type="number" required min="1" step="1" value="@Valor(nameof(Registro.VigenciaSegundos), registro.VigenciaSegundos)" aria-describedby="error-vigencia" />
+                <span id="error-vigencia" class="field-error">@ViewData.ModelState.GetValueOrDefault(nameof(Registro.VigenciaSegundos))?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </label>
+            <label for="ExistenciaMinima">Existencia mínima por sucursal
+                <input id="ExistenciaMinima" name="ExistenciaMinima" type="number" required min="1" step="1" value="@Valor(nameof(Registro.ExistenciaMinima), registro.ExistenciaMinima)" aria-describedby="error-existencia-minima" />
+                <span id="error-existencia-minima" class="field-error">@ViewData.ModelState.GetValueOrDefault("ExistenciaMinima")?.Errors.FirstOrDefault()?.ErrorMessage</span>
             </label>
             <label for="Atributos" class="full">Atributos del producto
                 <textarea id="Atributos" name="Atributos" rows="6" spellcheck="false" aria-describedby="ayuda-json error-atributos">@Valor(nameof(Registro.Atributos), registro.Atributos ?? "{}")</textarea>

@@ -25,11 +25,12 @@ else
                     @if (completo)
                     {
                         <td><details class="attributes"><summary>Ver información</summary>
-                            <span>Máximo por cliente: @row.Maximo</span><br /><span>Vigencia: @row.Vigencia min</span><br /><span>Estado: @(row.Activo ? "Activo" : "Inactivo")</span>
+                            <span>Máximo por cliente: @row.Maximo</span><br /><span>Vigencia: @row.VigenciaSegundos s</span><br />
+                            <span>Existencia mínima: @row.ExistenciaMinima</span><br /><span>Estado: @(row.Activo ? "Activo" : "Inactivo")</span>
                             <pre>@row.Atributos</pre>
                         </details></td>
                         <td>
-                            @if (row is { Activo: true, SucursalActiva: true, Disponible: > 0, SucursalId: not null })
+                            @if (row is { Activo: true, SucursalActiva: true, SucursalId: not null } && row.Disponible > row.ExistenciaMinima)
                             {
                                 <a class="button button-small primary" data-existencia-sucursal asp-controller="Movimientos" asp-action="NuevaReserva"
                                    asp-route-sucursalId="@row.SucursalId" asp-route-productoId="@row.ProductoId">Reservar</a>

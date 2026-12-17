@@ -56,8 +56,10 @@ public sealed class CatalogoService(ICatalogoRepository datos) : ICatalogoServic
     {
         if (registro.Maximo is null or < 1)
             errores.Add(new(nameof(Registro.Maximo), "Ingrese un máximo de al menos una unidad."));
-        if (registro.Vigencia is null or < 1)
-            errores.Add(new(nameof(Registro.Vigencia), "Ingrese una vigencia de al menos un minuto."));
+        if (registro.VigenciaSegundos is null or < 1)
+            errores.Add(new(nameof(Registro.VigenciaSegundos), "Ingrese una vigencia de al menos un segundo."));
+        if (registro.ExistenciaMinima < 1)
+            errores.Add(new(nameof(Registro.ExistenciaMinima), "Ingrese una existencia mínima de al menos una unidad."));
 
         registro.Atributos = string.IsNullOrWhiteSpace(registro.Atributos) ? "{}" : registro.Atributos.Trim();
         try

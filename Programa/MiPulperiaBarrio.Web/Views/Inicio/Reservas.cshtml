@@ -1,8 +1,6 @@
 @model VistaReservas
 @{
     ViewData["Title"] = Model.Cliente is null ? "Reservas" : "Reservas del cliente";
-    var ahora = DateTime.UtcNow;
-    string FormatoFecha(DateTime fecha) => fecha.AddHours(-6).ToString("dd/MM/yyyy HH:mm");
 }
 @if (Model.Cliente is not null)
 {
@@ -31,36 +29,9 @@
         @if (Model.Buscar != "" || Model.Estado != "") { <a href="/reservas" class="quiet-link">Limpiar</a> }
     </form>
     }
-    @if (Model.Filas.Count == 0) { <p class="empty" role="status">No se encontraron reservas.</p> }
-    else
-    {
-        <div class="scroll-table" role="region" aria-label="Historial de reservas" tabindex="0">
-            <table>
-                <thead><tr><th scope="col">Cliente</th><th scope="col">Producto</th><th scope="col">Sucursal</th><th scope="col">Cantidad</th><th scope="col">Registrada / vence</th><th scope="col">Estado</th><th scope="col">Compra</th><th scope="col">Acciones</th></tr></thead>
-                <tbody>
-                @foreach (var row in Model.Filas)
-                {
-                    var clase = row.Estado == "COMPRADO" ? "positive" : row.Estado == "RESERVADO" ? "waiting" : "neutral";
-                    <tr>
-                        <td><strong class="item-name">@row.Cliente</strong><small class="table-sub">@row.Identificacion</small></td>
-                        <td>@row.Producto</td><td>@row.Sucursal</td><td>@row.Cantidad</td>
-                        <td><span class="date">@FormatoFecha(row.Fecha)</span><small class="table-sub date">@FormatoFecha(row.Vence)</small></td>
-                        <td><span class="status @clase">@row.Estado</span></td><td>@(row.Compra ? "Sí" : "No")</td>
-                        <td>
-                            @if (row.Estado == "RESERVADO" && row.Vence > ahora)
-                            {
-                                <form asp-controller="Movimientos" asp-action="Comprar" asp-route-id="@row.Id"
-                                      asp-route-clienteId="@Model.Cliente?.Id" asp-route-buscar="@Model.Buscar" asp-route-estado="@Model.Estado"
-                                      method="post" data-confirm="¿Confirmar la compra de esta reserva?">
-                                    <button class="button button-small primary" type="submit">Confirmar compra</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-        <footer class="panel-footer">@Model.Filas.Count @(Model.Filas.Count == 1 ? "reserva" : "reservas") · Hora de Costa Rica</footer>
-    }
+    <partial name="_TablaReservas" model="Model" />
 </section>
+
+@section Scripts {
+    <script src="~/js/reservas.js" asp-append-version="true" defer></script>
+}

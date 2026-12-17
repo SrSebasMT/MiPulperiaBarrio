@@ -7,7 +7,7 @@ public sealed class VencimientoReservas(IServiceScopeFactory scopes, ILogger<Ven
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
         try
         {
             await CancelarVencidas(stoppingToken);

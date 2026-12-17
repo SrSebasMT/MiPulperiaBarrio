@@ -22,7 +22,8 @@ public sealed class Registro
     public string? Correo { get; set; }
 
     public int? Maximo { get; set; }
-    public int? Vigencia { get; set; }
+    public int? VigenciaSegundos { get; set; } = 15;
+    public int ExistenciaMinima { get; set; } = 1;
     public string? Atributos { get; set; }
     public bool Activo { get; set; } = true;
 }

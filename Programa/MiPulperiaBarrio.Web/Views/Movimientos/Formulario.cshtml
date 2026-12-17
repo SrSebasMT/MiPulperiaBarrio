@@ -10,7 +10,8 @@
 }
 <a class="quiet-link back" href="@volver">← Volver a @(Model.EsReserva ? "reservas" : "inventario")</a>
 <header class="page-head"><div><h1>@titulo</h1></div></header>
-<form asp-controller="Movimientos" asp-action="@accion" method="post" class="panel edit-form">
+<form asp-controller="Movimientos" asp-action="@accion" method="post" class="panel edit-form"
+      data-url-sucursales="@(Model.EsReserva ? Url.Action("SucursalesDisponibles", "Movimientos") : null)">
     <div asp-validation-summary="All" class="form-errors" role="alert"></div>
     <div class="form-grid">
         @if (Model.EsReserva)
@@ -21,22 +22,47 @@
                 </select>
             </label>
         }
-        <label asp-for="Datos.SucursalId">Sucursal
-            <select asp-for="Datos.SucursalId" asp-items="Opciones(Model.Sucursales)" required>
-                <option value="">Seleccioná una sucursal</option>
-            </select>
-        </label>
+        @if (!Model.EsReserva)
+        {
+            <label asp-for="Datos.SucursalId">Sucursal
+                <select asp-for="Datos.SucursalId" asp-items="Opciones(Model.Sucursales)" required>
+                    <option value="">Seleccioná una sucursal</option>
+                </select>
+            </label>
+        }
         <label asp-for="Datos.ProductoId">Producto
             <select asp-for="Datos.ProductoId" asp-items="Opciones(Model.Productos)" required>
                 <option value="">Seleccioná un producto</option>
             </select>
         </label>
+        @if (Model.EsReserva)
+        {
+            var sinSucursales = Model.Sucursales.Count == 0;
+            <label asp-for="Datos.SucursalId">Sucursal
+                <select asp-for="Datos.SucursalId" asp-items="Opciones(Model.Sucursales)" required disabled="@sinSucursales"
+                        aria-describedby="estado-sucursales">
+                    <option value="">Seleccioná una sucursal</option>
+                </select>
+                <small id="estado-sucursales" role="status" hidden="@(!sinSucursales)">
+                    @(Model.Datos.ProductoId <= 0 ? "Seleccioná primero un producto." : "No hay sucursales disponibles para este producto.")
+                </small>
+            </label>
+        }
         <label asp-for="Datos.Cantidad">Cantidad
             <input asp-for="Datos.Cantidad" type="number" min="1" step="1" required />
         </label>
     </div>
     <div class="form-actions">
-        <button class="button primary" type="submit">@(Model.EsReserva ? "Guardar reserva" : "Registrar ingreso")</button>
+        <button class="button primary" type="submit" disabled="@(Model.EsReserva && Model.Sucursales.Count == 0)">
+            @(Model.EsReserva ? "Guardar reserva" : "Registrar ingreso")
+        </button>
         <a class="button secondary" href="@volver">Volver</a>
     </div>
 </form>
+
+@section Scripts {
+    @if (Model.EsReserva)
+    {
+        <script src="~/js/formulario-reserva.js" asp-append-version="true" defer></script>
+    }
+}

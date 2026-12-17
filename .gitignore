@@ -6,6 +6,9 @@
 **/secrets.json
 **/.env*
 /Primer avance/*.docx
+/Avance Final/*.docx
 /*.docx
 /Scripts/Azure/*
 !/Scripts/Azure/05_verificar_movimientos.sql
+!/Scripts/Azure/07_reglas_finales.sql
+!/Scripts/Azure/08_reservas_demo.sql

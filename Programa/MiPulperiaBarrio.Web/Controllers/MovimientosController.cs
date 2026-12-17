@@ -27,6 +27,14 @@ public sealed class MovimientosController(IMovimientoService movimientos) : Cont
     public Task<IActionResult> Reservar([FromForm, Bind(Prefix = "Datos")] MovimientoInventario datos, CancellationToken ct) =>
         Guardar(true, datos, ct);
 
+    [HttpGet("/reservas/sucursales-disponibles")]
+    public async Task<IActionResult> SucursalesDisponibles(long productoId, CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var sucursales = await movimientos.SucursalesParaReserva(productoId, ct);
+        return Json(sucursales.Select(sucursal => new { id = sucursal.Id.ToString(), sucursal.Nombre, sucursal.Codigo }));
+    }
+
     [HttpPost("/reservas/{id:long}/comprar")]
     public async Task<IActionResult> Comprar([FromRoute] long id, [FromQuery] long? clienteId, string? buscar, string? estado, CancellationToken ct)
     {
