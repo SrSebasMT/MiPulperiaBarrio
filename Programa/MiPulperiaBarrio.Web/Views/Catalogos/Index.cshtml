@@ -55,6 +55,14 @@
                         <td><span class="status @(row.Activo ? "positive" : "neutral")">@(row.Activo ? "Activo" : "Inactivo")</span></td>
                         <td>
                             <div class="row-actions">
+                                @if (Model.Tipo == Catalogo.Clientes)
+                                {
+                                    <a class="button button-small secondary" asp-controller="Inicio" asp-action="Historial" asp-route-id="@row.Id">Ver reservas</a>
+                                }
+                                @if (Model.Tipo == Catalogo.Productos)
+                                {
+                                    <a class="button button-small secondary" asp-controller="Inicio" asp-action="Existencias" asp-route-id="@row.Id">Ver existencias</a>
+                                }
                                 <a class="button button-small button-edit" href="@ruta/@row.Id/editar" aria-label="Editar @row.Nombre"><partial name="_Icon" model='("editar")' /> Editar</a>
                                 <form method="post" action="@ruta/@row.Id/estado" asp-antiforgery="true" data-confirm="¿Desea @(row.Activo ? "desactivar" : "activar") este registro?">
                                     <input type="hidden" name="activo" value="@(!row.Activo ? "true" : "false")" />

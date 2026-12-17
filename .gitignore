@@ -7,4 +7,5 @@
 **/.env*
 /Primer avance/*.docx
 /*.docx
-/Scripts/Azure
+/Scripts/Azure/*
+!/Scripts/Azure/05_verificar_movimientos.sql

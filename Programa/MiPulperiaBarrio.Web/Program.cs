@@ -3,6 +3,7 @@ using MiPulperiaBarrio.BusinessLogic.Interface;
 using MiPulperiaBarrio.DataAccess;
 using MiPulperiaBarrio.DataAccess.Infraestructura;
 using MiPulperiaBarrio.DataAccess.Interface;
+using MiPulperiaBarrio.Servicios;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +24,9 @@ builder.Services.AddScoped<ICatalogoRepository, Catalogos>();
 builder.Services.AddScoped<IConsultaRepository, Consultas>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<IConsultaService, ConsultaService>();
+builder.Services.AddScoped<IMovimientoRepository, Movimientos>();
+builder.Services.AddScoped<IMovimientoService, MovimientoService>();
+builder.Services.AddHostedService<VencimientoReservas>();
 
 var app = builder.Build();
 app.UseExceptionHandler("/error");

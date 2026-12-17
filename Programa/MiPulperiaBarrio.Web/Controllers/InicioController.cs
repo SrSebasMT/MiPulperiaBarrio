@@ -22,6 +22,20 @@ public sealed class InicioController(IConsultaService datos) : Controller
         return View(await datos.Reservas(buscar, estado, ct));
     }
 
+    [HttpGet("/productos/{id:long}/existencias")]
+    public async Task<IActionResult> Existencias(long id, CancellationToken ct)
+    {
+        var vista = await datos.ExistenciasDeProducto(id, ct);
+        return vista is null ? NotFound() : View(nameof(Inventario), vista);
+    }
+
+    [HttpGet("/clientes/{id:long}/reservas")]
+    public async Task<IActionResult> Historial(long id, CancellationToken ct)
+    {
+        var vista = await datos.ReservasDeCliente(id, ct);
+        return vista is null ? NotFound() : View(nameof(Reservas), vista);
+    }
+
     [Route("/error")]
     [IgnoreAntiforgeryToken]
     public IActionResult Error()

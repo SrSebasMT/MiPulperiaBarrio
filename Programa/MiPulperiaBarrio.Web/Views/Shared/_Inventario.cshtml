@@ -9,7 +9,7 @@ else
     <div class="scroll-table" role="region" aria-label="Tabla de inventario" tabindex="0">
         <table>
             <thead><tr><th scope="col">Producto</th><th scope="col">Sucursal</th><th scope="col">Disponible</th><th scope="col">Reservado</th>
-            @if (completo) { <th scope="col">Datos del producto</th> }</tr></thead>
+            @if (completo) { <th scope="col">Datos del producto</th><th scope="col">Acciones</th> }</tr></thead>
             <tbody>
             @foreach (var row in Model)
             {
@@ -22,6 +22,13 @@ else
                             <span>Máximo por cliente: @row.Maximo</span><br /><span>Vigencia: @row.Vigencia min</span><br /><span>Estado: @(row.Activo ? "Activo" : "Inactivo")</span>
                             <pre>@row.Atributos</pre>
                         </details></td>
+                        <td>
+                            @if (row is { Activo: true, SucursalActiva: true, Disponible: > 0, SucursalId: not null })
+                            {
+                                <a class="button button-small primary" asp-controller="Movimientos" asp-action="NuevaReserva"
+                                   asp-route-sucursalId="@row.SucursalId" asp-route-productoId="@row.ProductoId">Reservar</a>
+                            }
+                        </td>
                     }
                 </tr>
             }

@@ -1,12 +1,25 @@
 @model VistaInventario
-@{ ViewData["Title"] = "Inventario"; }
-<header class="page-head"><div><h1>Inventario</h1><p>Consultá las unidades disponibles y reservadas por producto y sucursal.</p></div></header>
+@{ ViewData["Title"] = Model.Producto is null ? "Inventario" : "Existencias del producto"; }
+@if (Model.Producto is not null)
+{
+    <a class="quiet-link back" href="/productos">← Volver a productos</a>
+}
+<header class="page-head">
+    <div>
+        <h1>@(Model.Producto?.Nombre ?? "Inventario")</h1>
+        <p>Consultá las unidades disponibles y reservadas por sucursal.</p>
+    </div>
+    <a class="button primary" asp-controller="Movimientos" asp-action="Ingreso">Ingresar inventario</a>
+</header>
 <section class="panel">
+    @if (Model.Producto is null)
+    {
     <form method="get" action="/inventario" class="filters" role="search">
         <label class="search"><span class="sr-only">Buscar por producto o código</span><partial name="_Icon" model='("buscar")' /><input type="search" name="buscar" value="@Model.Buscar" placeholder="Buscar por producto o código" /></label>
         <button type="submit" class="button secondary">Buscar</button>
         @if (Model.Buscar != "") { <a href="/inventario" class="quiet-link">Limpiar</a> }
     </form>
+    }
     <partial name="_Inventario" model="Model.Filas" view-data='new ViewDataDictionary(ViewData) { ["Completo"] = true }' />
     <footer class="panel-footer">@Model.Filas.Count @(Model.Filas.Count == 1 ? "registro" : "registros")</footer>
 </section>
