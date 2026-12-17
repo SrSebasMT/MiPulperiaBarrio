@@ -1,0 +1,82 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  webProject: Programa/MiPulperiaBarrio.Web/MiPulperiaBarrio.Web.csproj
+  publishDir: $(Build.ArtifactStagingDirectory)/web
+
+stages:
+  - stage: CI
+    displayName: Compilar y empaquetar
+    jobs:
+      - job: Build
+        steps:
+          - task: UseDotNet@2
+            displayName: Instalar SDK de .NET 10
+            inputs:
+              packageType: sdk
+              version: '10.0.x'
+
+          - bash: |
+              set -euo pipefail
+              dotnet publish "$(webProject)" --configuration Release --output "$(publishDir)"
+            displayName: Compilar y publicar en Release
+
+          - bash: |
+              set -euo pipefail
+              python3 - <<'PY'
+              import json
+              import os
+              from pathlib import Path
+
+              archivo = Path(os.environ["PUBLISH_DIR"]) / "appsettings.json"
+              configuracion = json.loads(archivo.read_text(encoding="utf-8-sig"))
+              configuracion.get("ConnectionStrings", {}).pop("Pulperia", None)
+              configuracion.get("PostgreSQL", {}).pop("HostedPassword", None)
+              archivo.write_text(json.dumps(configuracion, indent=2) + "\n", encoding="utf-8")
+              PY
+            env:
+              PUBLISH_DIR: $(publishDir)
+            displayName: Quitar credenciales del paquete
+
+          - task: ArchiveFiles@2
+            displayName: Crear ZIP de la aplicacion
+            inputs:
+              rootFolderOrFile: $(publishDir)
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/pulperia.zip
+
+          - publish: $(Build.ArtifactStagingDirectory)/pulperia.zip
+            artifact: web
+            displayName: Guardar artefacto web
+
+  - stage: CD
+    displayName: Desplegar en App Service
+    dependsOn: CI
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: Deploy
+        steps:
+          - checkout: none
+          - download: current
+            artifact: web
+
+          - task: AzureWebApp@1
+            displayName: Desplegar Pulperia Tomi
+            inputs:
+              azureSubscription: pulperia-azure
+              appType: webAppLinux
+              appName: $(webAppName)
+              package: $(Pipeline.Workspace)/web/pulperia.zip
