@@ -6,13 +6,13 @@ using MiPulperiaBarrio.Models;
 
 namespace MiPulperiaBarrio.Controllers;
 
-public sealed class CircuitosController(IWebHostEnvironment entorno, ICatalogoService catalogos,
+public sealed class CircuitosController(ICatalogoService catalogos,
     ICircuitosSucursales circuitos, IHubContext<SucursalesHub> hub) : Controller
 {
     [HttpPost("/sucursales/{id:long}/pausa-consultas")]
     public async Task<IActionResult> CambiarPausa([FromRoute] long id, [FromForm] bool? pausar, CancellationToken ct)
     {
-        if (!entorno.IsDevelopment() || await catalogos.Buscar(Catalogo.Sucursales, id, ct) is not { Activo: true })
+        if (await catalogos.Buscar(Catalogo.Sucursales, id, ct) is not { Activo: true })
             return NotFound();
         if (!ModelState.IsValid || pausar is null)
             return BadRequest();
