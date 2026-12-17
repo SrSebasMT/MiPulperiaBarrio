@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MiPulperiaBarrio.BusinessLogic.Interface;
+using MiPulperiaBarrio.Models;
 using Npgsql;
 
 namespace MiPulperiaBarrio.Controllers;
@@ -8,12 +9,17 @@ namespace MiPulperiaBarrio.Controllers;
 public sealed class InicioController(IConsultaService datos) : Controller
 {
     [HttpGet("/")]
-    public async Task<IActionResult> Index(CancellationToken ct) => View(await datos.ObtenerResumen(ct));
+    public async Task<IActionResult> Index(CancellationToken ct, bool soloTabla = false)
+    {
+        var resumen = await datos.ObtenerResumen(ct);
+        return soloTabla ? TablaInventario(resumen.Inventario, completo: false) : View(resumen);
+    }
 
     [HttpGet("/inventario")]
-    public async Task<IActionResult> Inventario(string? buscar, CancellationToken ct)
+    public async Task<IActionResult> Inventario(string? buscar, CancellationToken ct, bool soloTabla = false)
     {
-        return View(await datos.Inventario(buscar, ct));
+        var vista = await datos.Inventario(buscar, ct);
+        return soloTabla ? TablaInventario(vista.Tabla, completo: true) : View(vista);
     }
 
     [HttpGet("/reservas")]
@@ -23,10 +29,13 @@ public sealed class InicioController(IConsultaService datos) : Controller
     }
 
     [HttpGet("/productos/{id:long}/existencias")]
-    public async Task<IActionResult> Existencias(long id, CancellationToken ct)
+    public async Task<IActionResult> Existencias(long id, CancellationToken ct, bool soloTabla = false)
     {
         var vista = await datos.ExistenciasDeProducto(id, ct);
-        return vista is null ? NotFound() : View(nameof(Inventario), vista);
+        if (vista is null)
+            return NotFound();
+
+        return soloTabla ? TablaInventario(vista.Tabla, completo: true) : View(nameof(Inventario), vista);
     }
 
     [HttpGet("/clientes/{id:long}/reservas")]
@@ -34,6 +43,13 @@ public sealed class InicioController(IConsultaService datos) : Controller
     {
         var vista = await datos.ReservasDeCliente(id, ct);
         return vista is null ? NotFound() : View(nameof(Reservas), vista);
+    }
+
+    private PartialViewResult TablaInventario(TablaInventario tabla, bool completo)
+    {
+        Response.Headers.CacheControl = "no-store";
+        ViewData["Completo"] = completo;
+        return PartialView("_Inventario", tabla);
     }
 
     [Route("/error")]

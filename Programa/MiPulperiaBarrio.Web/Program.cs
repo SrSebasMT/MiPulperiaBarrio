@@ -3,6 +3,7 @@ using MiPulperiaBarrio.BusinessLogic.Interface;
 using MiPulperiaBarrio.DataAccess;
 using MiPulperiaBarrio.DataAccess.Infraestructura;
 using MiPulperiaBarrio.DataAccess.Interface;
+using MiPulperiaBarrio.Hubs;
 using MiPulperiaBarrio.Servicios;
 using Npgsql;
 
@@ -26,10 +27,14 @@ builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<IConsultaService, ConsultaService>();
 builder.Services.AddScoped<IMovimientoRepository, Movimientos>();
 builder.Services.AddScoped<IMovimientoService, MovimientoService>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ICircuitosSucursales, CircuitosSucursales>();
+builder.Services.AddHostedService<EstadoSucursales>();
 builder.Services.AddHostedService<VencimientoReservas>();
 
 var app = builder.Build();
 app.UseExceptionHandler("/error");
 app.UseStaticFiles();
 app.MapControllers();
+app.MapHub<SucursalesHub>("/hubs/sucursales");
 await app.RunAsync();

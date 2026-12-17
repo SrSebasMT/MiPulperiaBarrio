@@ -7,7 +7,7 @@ namespace MiPulperiaBarrio.DataAccess;
 
 public sealed class Consultas(ContextoBD database) : IConsultaRepository
 {
-    public async Task<Resumen> ObtenerResumen(CancellationToken ct)
+    public async Task<(long Sucursales, long Clientes, long Productos, long ReservasPendientes)> ObtenerTotales(CancellationToken ct)
     {
         await using var cmd = database.CrearComando("""
             SELECT (SELECT count(*) FROM sucursales WHERE activa),
@@ -17,15 +17,11 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
             """);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         await reader.ReadAsync(ct);
-        var sucursales = reader.GetInt64(0);
-        var clientes = reader.GetInt64(1);
-        var productos = reader.GetInt64(2);
-        var reservas = reader.GetInt64(3);
-        await reader.CloseAsync();
-        return new(sucursales, clientes, productos, reservas, await Inventario("", 5, ct));
+        return (reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.GetInt64(3));
     }
 
-    public async Task<IReadOnlyList<FilaInventario>> Inventario(string buscar, int? limite, CancellationToken ct, long? productoId = null)
+    public async Task<IReadOnlyList<FilaInventario>> Inventario(string buscar, long? sucursalId, CancellationToken ct,
+        long? productoId = null, int? limite = null)
     {
         await using var cmd = database.CrearComando("""
             SELECT codigo_producto, producto, sucursal, ubicacion, disponible, reservado,
@@ -35,10 +31,12 @@ public sealed class Consultas(ContextoBD database) : IConsultaRepository
             WHERE (@buscar = '' OR position(lower(@buscar) in lower(producto)) > 0
                 OR position(lower(@buscar) in lower(codigo_producto)) > 0)
               AND (@producto IS NULL OR producto_id = @producto)
+              AND sucursal_id IS NOT DISTINCT FROM @sucursal
             ORDER BY lower(producto), producto_id, sucursal, sucursal_id
             LIMIT @limite
             """);
         cmd.Parameters.AddWithValue("buscar", buscar);
+        cmd.Parameters.AddWithValue("sucursal", NpgsqlDbType.Bigint, (object?)sucursalId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("limite", NpgsqlDbType.Integer, (object?)limite ?? DBNull.Value);
         cmd.Parameters.AddWithValue("producto", NpgsqlDbType.Bigint, (object?)productoId ?? DBNull.Value);
         await using var reader = await cmd.ExecuteReaderAsync(ct);

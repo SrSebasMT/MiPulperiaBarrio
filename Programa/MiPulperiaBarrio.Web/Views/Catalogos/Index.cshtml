@@ -1,8 +1,14 @@
 @model ListaCatalogo
+@using Microsoft.Extensions.Hosting
+@inject MiPulperiaBarrio.BusinessLogic.Interface.ICircuitosSucursales Circuitos
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Entorno
 @{
     var modulo = Model.Tipo.ToString();
     var ruta = "/" + modulo.ToLowerInvariant();
     ViewData["Title"] = modulo;
+    var esSucursal = Model.Tipo == Catalogo.Sucursales;
+    var demo = esSucursal && Entorno.IsDevelopment();
+    var noDisponibles = esSucursal ? Circuitos.NoDisponibles().ToHashSet() : new HashSet<long>();
     var descripcion = Model.Tipo switch {
         Catalogo.Sucursales => "Administrá las tiendas y sus ubicaciones.",
         Catalogo.Clientes => "Buscá clientes y actualizá sus datos de contacto.",
@@ -43,9 +49,13 @@
                 <tbody>
                 @foreach (var row in Model.Filas)
                 {
-                    <tr>
+                    var noDisponible = noDisponibles.Contains(row.Id);
+                    <tr data-sucursal-catalogo="@(esSucursal ? row.Id : (long?)null)" class="@(noDisponible ? "sucursal-no-disponible" : null)">
                         <td><span class="code">@row.Codigo</span></td><td class="item-name">@row.Nombre</td>
-                        @if (Model.Tipo == Catalogo.Sucursales) { <td>@row.Ubicacion</td> }
+                        @if (esSucursal)
+                        {
+                            <td>@row.Ubicacion <partial name="_AvisoSucursal" model="noDisponible" /></td>
+                        }
                         @if (Model.Tipo == Catalogo.Clientes) { <td>@(row.Correo ?? "—")</td> }
                         @if (Model.Tipo == Catalogo.Productos)
                         {
@@ -68,6 +78,14 @@
                                     <input type="hidden" name="activo" value="@(!row.Activo ? "true" : "false")" />
                                     <button type="submit" class="button button-small @(row.Activo ? "button-deactivate" : "primary")" aria-label="@(row.Activo ? "Desactivar" : "Activar") @row.Nombre">@(row.Activo ? "Desactivar" : "Activar")</button>
                                 </form>
+                                @if (demo && row.Activo)
+                                {
+                                    var pausada = Circuitos.Pausada(row.Id);
+                                    <form asp-controller="Circuitos" asp-action="CambiarPausa" asp-route-id="@row.Id" method="post" data-pausa-sucursal>
+                                        <input type="hidden" name="pausar" value="@(!pausada ? "true" : "false")" />
+                                        <button type="submit" class="button button-small secondary">@(pausada ? "Reanudar consultas" : "Pausar consultas")</button>
+                                    </form>
+                                }
                             </div>
                         </td>
                     </tr>

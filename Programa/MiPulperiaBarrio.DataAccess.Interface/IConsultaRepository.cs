@@ -4,7 +4,8 @@ namespace MiPulperiaBarrio.DataAccess.Interface;
 
 public interface IConsultaRepository
 {
-    Task<Resumen> ObtenerResumen(CancellationToken ct);
-    Task<IReadOnlyList<FilaInventario>> Inventario(string buscar, int? limite, CancellationToken ct, long? productoId = null);
+    Task<(long Sucursales, long Clientes, long Productos, long ReservasPendientes)> ObtenerTotales(CancellationToken ct);
+    Task<IReadOnlyList<FilaInventario>> Inventario(string buscar, long? sucursalId, CancellationToken ct,
+        long? productoId = null, int? limite = null);
     Task<IReadOnlyList<FilaReserva>> Reservas(string buscar, string estado, CancellationToken ct, long? clienteId = null);
 }

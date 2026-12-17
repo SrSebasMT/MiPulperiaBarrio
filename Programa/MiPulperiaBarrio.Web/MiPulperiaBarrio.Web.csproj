@@ -6,6 +6,7 @@
     <UserSecretsId>MiPulperiaBarrio-Local</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Polly.Core" Version="8.6.5" />
     <ProjectReference Include="../MiPulperiaBarrio.BusinessLogic/MiPulperiaBarrio.BusinessLogic.csproj" />
     <ProjectReference Include="../MiPulperiaBarrio.DataAccess/MiPulperiaBarrio.DataAccess.csproj" />
   </ItemGroup>

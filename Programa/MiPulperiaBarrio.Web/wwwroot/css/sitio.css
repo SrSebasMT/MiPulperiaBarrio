@@ -84,6 +84,8 @@ table .item-name{min-width:9rem;word-break:normal}
 .waiting{background:var(--warm);color:var(--ochre)}
 .stock-value{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .stock-value.reserved{color:var(--ochre)}
+.sucursal-no-disponible,.sucursal-no-disponible:hover{background:var(--surface-muted);color:var(--muted)}
+[data-existencia-sucursal][hidden],[data-aviso-sucursal][hidden]{display:none}
 .row-actions{display:flex;gap:.4rem;align-items:center;white-space:nowrap}
 .button-small{min-height:2rem;padding:.32rem .58rem;gap:.3rem;font-size:.8rem}
 .button-small .icon{width:.95rem;height:.95rem}

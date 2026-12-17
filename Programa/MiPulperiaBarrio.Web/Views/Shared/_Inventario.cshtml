@@ -1,6 +1,7 @@
-@model IReadOnlyList<FilaInventario>
+@model TablaInventario
 @{ var completo = ViewData["Completo"] is true; }
-@if (Model.Count == 0)
+<div data-tabla-inventario data-no-disponibles="@string.Join(",", Model.NoDisponibles.Select(s => s.Id))">
+@if (Model.Filas.Count == 0 && Model.NoDisponibles.Count == 0)
 {
     <p class="empty" role="status">No se encontraron productos.</p>
 }
@@ -11,11 +12,16 @@ else
             <thead><tr><th scope="col">Producto</th><th scope="col">Sucursal</th><th scope="col">Disponible</th><th scope="col">Reservado</th>
             @if (completo) { <th scope="col">Datos del producto</th><th scope="col">Acciones</th> }</tr></thead>
             <tbody>
-            @foreach (var row in Model)
+            @foreach (var row in Model.Filas)
             {
-                <tr><td><strong class="item-name">@row.Producto</strong><small class="table-sub">@row.Codigo</small></td>
-                    <td>@(row.Sucursal ?? "Sin inventario asignado") @if (row.Ubicacion is not null) { <small class="table-sub">@row.Ubicacion</small> }</td>
-                    <td><span class="stock-value">@row.Disponible</span></td><td><span class="stock-value reserved">@row.Reservado</span></td>
+                <tr data-sucursal-inventario="@row.SucursalId"><td><strong class="item-name">@row.Producto</strong><small class="table-sub">@row.Codigo</small></td>
+                    <td>
+                        @(row.Sucursal ?? "Sin inventario asignado")
+                        @if (row.Ubicacion is not null) { <small class="table-sub">@row.Ubicacion</small> }
+                        <partial name="_AvisoSucursal" model="false" />
+                    </td>
+                    <td><span class="stock-value" data-existencia-sucursal>@row.Disponible</span></td>
+                    <td><span class="stock-value reserved" data-existencia-sucursal>@row.Reservado</span></td>
                     @if (completo)
                     {
                         <td><details class="attributes"><summary>Ver información</summary>
@@ -25,14 +31,28 @@ else
                         <td>
                             @if (row is { Activo: true, SucursalActiva: true, Disponible: > 0, SucursalId: not null })
                             {
-                                <a class="button button-small primary" asp-controller="Movimientos" asp-action="NuevaReserva"
+                                <a class="button button-small primary" data-existencia-sucursal asp-controller="Movimientos" asp-action="NuevaReserva"
                                    asp-route-sucursalId="@row.SucursalId" asp-route-productoId="@row.ProductoId">Reservar</a>
                             }
                         </td>
                     }
                 </tr>
             }
+            @foreach (var sucursal in Model.NoDisponibles)
+            {
+                <tr class="sucursal-no-disponible" data-sucursal-inventario="@sucursal.Id">
+                    <td colspan="@(completo ? 6 : 4)">
+                        <strong>@sucursal.Nombre</strong>
+                        <partial name="_AvisoSucursal" model="true" />
+                    </td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>
 }
+@if (completo)
+{
+    <footer class="panel-footer">@Model.Filas.Count @(Model.Filas.Count == 1 ? "registro" : "registros")</footer>
+}
+</div>
